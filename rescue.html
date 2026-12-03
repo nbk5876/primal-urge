@@ -335,6 +335,7 @@
     <div class="container">
 <div class="description">
 <h1 id="rescue" class="center-title">Primal Urge Kitty Rescue</h1>
+<div id="rescue-contact" style="text-align:center; margin-bottom:1.6em;"></div>
 <span id="rescue-bio"></span><br><br>
 <center><span id="rescue-stat"></span></center>
 <center id="rescue-pricing-wrap"><br><span id="rescue-pricing"></span></center>
@@ -399,7 +400,14 @@
   fetch('/PrimalUrge/content.json?v=' + Date.now())
     .then(function(r) { return r.json(); })
     .then(function(c) {
-      document.getElementById('rescue-bio').innerHTML     = (c.rescue_bio     || '').replace(/\n/g, '<br>');
+      // The first two lines ("Call or text ..." and the city) are shown centered; the rest of the bio is unchanged.
+      var bio = (c.rescue_bio || '').replace(/\r\n/g, '\n');
+      var cm = bio.match(/^(Call or text[^\n]*\n[^\n]*)\n*/i);
+      if (cm) {
+        document.getElementById('rescue-contact').innerHTML = cm[1].replace(/\n/g, '<br>');
+        bio = bio.slice(cm[0].length);
+      }
+      document.getElementById('rescue-bio').innerHTML     = bio.replace(/\n/g, '<br>');
       document.getElementById('rescue-stat').innerHTML    = (c.rescue_stat    || '').replace(/\n/g, '<br>');
       document.getElementById('rescue-pricing').innerHTML = (c.rescue_pricing || '').replace(/\n/g, '<br>');
       if (!c.rescue_pricing) {
