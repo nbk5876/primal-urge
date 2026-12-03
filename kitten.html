@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- -------------------------------------------------------------
+ Page Name: kitten.html
+ Purpose:   Detail page for one kitten. Opened by touching a kitten
+            photo on rescue.html: kitten.html?id=<kitten id>
+            Reads the kitten from kittens.json, so a new kitten needs
+            no new page. Step 1 shows only fields we already have:
+            photo, description, gender, fee, location.
+ Updated:   12/3/2026 Initial page (Mary / TB, from the Dolly demo)
+-------------------------------------------------------------- -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primal Urge - Kitty Rescue</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f7f7f7; color: #222; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+  .brand { font-size: 0.85em; letter-spacing: 0.04em; color: #666; text-transform: uppercase; margin: 0 0 6px; }
+  .back { display: inline-block; margin: 6px 0 12px; color: #1d4ed8; text-decoration: none; font-size: 1.05em; }
+  .photo { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .tag { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 0.9em; font-weight: bold; background: #dcfce7; color: #166534; }
+  .tag.soon { background: #fef3c7; color: #92400e; }
+  h1 { font-size: 1.4em; margin: 14px 0 6px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0; }
+  .facts dt { color: #666; font-size: 0.9em; }
+  .facts dd { margin: 0; font-weight: bold; font-size: 1.1em; }
+  .contact { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .contact a { flex: 1 1 140px; text-align: center; padding: 12px; border: 1px solid #1d4ed8; border-radius: 8px;
+               text-decoration: none; font-weight: bold; color: #1d4ed8; background: #fff; }
+  .contact a.primary { background: #1d4ed8; color: #fff; }
+  .msg { padding: 30px 10px; text-align: center; color: #666; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="app"><p class="msg">Loading...</p></div>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var id = new URLSearchParams(location.search).get('id');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function notFound() {
+    app.innerHTML = '<p class="brand">Primal Urge &middot; Kitty Rescue</p>' +
+      '<a class="back" href="rescue.html">&lsaquo; Back to available kitties</a>' +
+      '<p class="msg">Sorry, we could not find that kitten. It may have found a home!</p>';
+  }
+  if (!id) { notFound(); return; }
+
+  fetch('/PrimalUrge/kittens.json?v=' + Date.now())
+    .then(function (r) { return r.json(); })
+    .then(function (kittens) {
+      var k = null;
+      for (var i = 0; i < kittens.length; i++) { if (kittens[i].id === id) { k = kittens[i]; break; } }
+      if (!k) { notFound(); return; }
+      var soon = k.status === 'coming_soon';
+      document.title = 'Primal Urge - ' + (k.description || 'Kitten').split('\n')[0].slice(0, 60);
+      app.innerHTML =
+        '<p class="brand">Primal Urge &middot; Kitty Rescue</p>' +
+        '<a class="back" href="rescue.html">&lsaquo; Back to available kitties</a>' +
+        '<img class="photo" src="/PrimalUrge/' + esc(k.image) + '" alt="Kitten photo">' +
+        '<h1>' + esc(k.description).replace(/\n/g, '<br>') + '</h1>' +
+        '<span class="tag' + (soon ? ' soon' : '') + '">' + (soon ? 'Coming soon' : 'Available') + '</span>' +
+        '<dl class="facts">' +
+          (k.gender ? '<div><dt>Gender</dt><dd>' + esc(k.gender) + '</dd></div>' : '') +
+          '<div><dt>Adoption fee</dt><dd>$' + esc(k.fee) + '</dd></div>' +
+          '<div style="grid-column: 1 / -1;"><dt>Location</dt><dd>' + esc(k.location) + '</dd></div>' +
+        '</dl>' +
+        '<div class="contact">' +
+          '<a class="primary" href="sms:5038589603">Text Mary about this kitten</a>' +
+          '<a href="tel:5038589603">Call 503-858-9603</a>' +
+        '</div>';
+    })
+    .catch(function () {
+      app.innerHTML = '<p class="msg">Unable to load the kitten right now. Please try again.</p>';
+    });
+})();
+</script>
+</body>
+</html>
