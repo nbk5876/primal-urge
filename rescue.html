@@ -390,6 +390,28 @@
         document.getElementById('kitty-gallery-coming').innerHTML = comingSoon.map(makeCard).join('');
         document.getElementById('coming-soon-section').style.display = 'block';
       }
+
+      // Back from a kitten page (?k=<id>): scroll to that kitten's card.
+      var want = new URLSearchParams(location.search).get('k');
+      if (want) {
+        var card = null;
+        document.querySelectorAll('.kitty-card').forEach(function(c) {
+          if (c.getAttribute('data-kuid') === want) card = c;
+        });
+        if (card) {
+          var stopped = false;
+          var go = function() { if (!stopped) card.scrollIntoView({ block: 'center' }); };
+          ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function(ev) {
+            window.addEventListener(ev, function() { stopped = true; }, { passive: true, once: true });
+          });
+          go();
+          document.querySelectorAll('.kitty-card img').forEach(function(im) {
+            if (!im.complete) im.addEventListener('load', go);
+          });
+          [300, 800, 1500].forEach(function(ms) { setTimeout(go, ms); });
+          setTimeout(function() { stopped = true; }, 2500);
+        }
+      }
     })
     .catch(function() {
       document.getElementById('kitty-gallery-available').innerHTML =

@@ -65,7 +65,7 @@
       document.title = 'Primal Urge - ' + (k.description || 'Kitten').split('\n')[0].slice(0, 60);
       app.innerHTML =
         '<p class="brand">Primal Urge &middot; Kitty Rescue</p>' +
-        '<a class="back" href="rescue.html">&lsaquo; Back to available kitties</a>' +
+        '<a class="back" href="rescue.html?k=' + encodeURIComponent(k.id) + '">&lsaquo; Back to available kitties</a>' +
         '<img class="photo" src="/PrimalUrge/' + esc(k.image) + '" alt="Kitten photo">' +
         '<h1>' + esc(k.description).replace(/\n/g, '<br>') + '</h1>' +
         '<span class="tag' + (soon ? ' soon' : '') + '">' + (soon ? 'Coming soon' : 'Available') + '</span>' +
